@@ -100,7 +100,7 @@ const PARTS = {
   comic:     {label:'Акронім коміксу',              hint:'Скорочення назви коміксу, наприклад TMF'},
   date:      {label:'Дата дедлайну',                hint:'ДДММРР — 18.06.2026 → 180626'},
   type:      {label:'Тип креативу',                 hint:'New, Var, Str… Для перекладу — Tra'},
-  comp:      {label:'Комплаєнс',                    hint:'Мітка комплаєнсу (наприклад G). Буває не в кожній назві'},
+  comp:      {label:'Комплаєнс',                    hint:'Обовʼязкова в кожній назві: R — red, W — white, G — green, Y — yellow'},
   task:      {label:'ID таски',                     hint:'Номер задачі в Notion'},
   num:       {label:'Номер креативу',               hint:'Порядковий номер креативу в задачі'},
   pos:       {label:'Позиція в каруселі',           hint:'Тільки для Carousel: 1_1, 1_2, 1_3…'},
@@ -114,12 +114,14 @@ const ORDER = ['comic','date','type','comp','task','num','pos','format','markete
 const POOL = {
   comic:['TMF','STMAL','TOP','MND','EC','SSS','DIL','GND'],
   type:['New','Var','Str'],
+  comp:['R','W','G','Y'],
   format:['Static','Collage'],
   marketer:['Zhe','Uli','Leo','Ann','Max'],
   concept:['heater','hurryup','playbutton','workout','roadtrip','coffee','neighbor','elevator','beach','office'],
   lang:['ENG','FR','PT','SP','IT'],
   designer:['Yev','Lik','Evh','Mar','Ole']
 };
+const COMP_NAMES={R:'🔴 Red',W:'⚪ White',G:'🟢 Green',Y:'🟡 Yellow'};
 const LANG_NAMES={ENG:'англійська',FR:'французька',PT:'португальська',SP:'іспанська',IT:'італійська'};
 const ROUNDS = 6;
 
@@ -138,7 +140,7 @@ function makeCreative(opts={}){
   const d=opts.dateObj||randDate();
   const c={
     comic:pick(POOL.comic), dateObj:d, date:dateCode(d), type:pick(POOL.type),
-    comp: Math.random()<.7?'G':null, task:String(rnd(10000,19999)), num:String(rnd(1,6)),
+    comp: pick(POOL.comp), task:String(rnd(10000,19999)), num:String(rnd(1,6)),
     pos:null, format:pick(POOL.format), marketer:pick(POOL.marketer), concept:pick(POOL.concept),
     lang:'ENG', designer:pick(POOL.designer)
   };
@@ -253,7 +255,7 @@ function typedRound(s,self,taskHTML,c,ask){
 }
 function taskTable(c,title,extra=''){
   const rows=[
-    ['Комікс',c.comic],['Дедлайн',dateHuman(c.dateObj)],['Тип',c.type],['Комплаєнс',c.comp||'—'],
+    ['Комікс',c.comic],['Дедлайн',dateHuman(c.dateObj)],['Тип',c.type],['Комплаєнс',COMP_NAMES[c.comp]],
     ['ID таски',c.task],['Креатив №',c.num],['Формат',c.format],['Маркетолог',c.marketer],
     ['Концепція',c.concept],['Мова',c.lang+' ('+(LANG_NAMES[c.lang]||'')+')'],['Дизайнер (ти)',c.designer]
   ];
@@ -294,7 +296,7 @@ $('#legend').innerHTML=[
   ['comic','TMF'],['date','180626'],['type','New'],['comp','G'],['task','14436'],['num','1'],['pos','1_1'],['format','Static'],
   ['marketer','Zhe'],['concept','heater'],['lang','ENG'],['designer','Yev']
 ].map(([k,v])=>`<div><code>${v}</code><span>${PARTS[k].label}</span></div>`).join('')+
-`<div style="grid-column:1/-1;margin-top:6px"><span>Приклад: </span><code>TMF_180626_New_G_14436_1_Static_Zhe_heater_ENG_Yev</code></div>`;
+`<div style="grid-column:1/-1;margin-top:6px"><span>Комплаєнс (обовʼязково): </span><code>R</code><span>red</span><code>W</code><span>white</span><code>G</code><span>green</span><code>Y</code><span>yellow</span></div><div style="grid-column:1/-1"><span>Приклад: </span><code>TMF_180626_New_G_14436_1_Static_Zhe_heater_ENG_Yev</code></div>`;
 
 renderTabs();start();
 </script>
