@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажер неймінгу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --panel:#f7f6f3; --line:#e6e3dc; --ink:#2f2e2b; --mute:#7d7a73;
+  --honey:#f9bf52; --honey-ink:#7a4f00; --ok:#2f9e5b; --ok-bg:#e3f5ea; --bad:#d9534f; --bad-bg:#fbe6e5;
+  --chip:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#191919; --panel:#232323; --line:#333; --ink:#ececea; --mute:#9b9a97;
+    --honey:#f9bf52; --honey-ink:#f9bf52; --ok:#4cc27e; --ok-bg:#1d3326; --bad:#ef6a65; --bad-bg:#3a1f1f; --chip:#2b2b2b;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#191919; --panel:#232323; --line:#333; --ink:#ececea; --mute:#9b9a97;
+  --honey:#f9bf52; --honey-ink:#f9bf52; --ok:#4cc27e; --ok-bg:#1d3326; --bad:#ef6a65; --bad-bg:#3a1f1f; --chip:#2b2b2b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+header h1{font-size:18px;margin:0;font-weight:700}
+.score{margin-left:auto;font-weight:600;color:var(--mute);font-size:14px}
+.score b{color:var(--ink)}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+nav.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;font:500 14px Inter,sans-serif;cursor:pointer}
+nav.tabs button.on{background:var(--honey);border-color:var(--honey);color:#2a1d00}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.ask{font-size:16px;margin:0 0 4px}
+.ask b{background:var(--honey);color:#2a1d00;padding:1px 7px;border-radius:6px}
+.hint{color:var(--mute);font-size:13px;margin:0 0 14px}
+.name{display:flex;flex-wrap:wrap;align-items:center;font:700 17px 'JetBrains Mono',monospace;gap:0;margin:8px 0 6px;user-select:none}
+.name .sep{color:var(--mute);padding:0 1px}
+.part{background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:5px 7px;cursor:pointer;transition:transform .08s}
+.part:hover{border-color:var(--honey)}
+.part:active{transform:scale(.96)}
+.part.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.part.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.part.lit{background:var(--honey);border-color:var(--honey);color:#2a1d00}
+.part.static{cursor:default}
+.fb{min-height:24px;margin-top:12px;font-size:14px}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}
+.opts button{border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:10px;border-radius:8px;font:500 14px Inter,sans-serif;cursor:pointer;text-align:left}
+.opts button:hover{border-color:var(--honey)}
+.opts button.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opts button.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.task{background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:6px 0 14px}
+.task h3{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:600}
+.task dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:14px}
+.task dt{color:var(--mute)} .task dd{margin:0;font-weight:600}
+.task .was{font:700 14px 'JetBrains Mono',monospace;word-break:break-all}
+input.ans{width:100%;font:700 16px 'JetBrains Mono',monospace;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);outline:none}
+input.ans:focus{border-color:var(--honey)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{border:0;background:var(--honey);color:#2a1d00;font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:8px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 16px;margin-top:12px;font-size:13px}
+.legend div{display:flex;gap:8px;align-items:baseline}
+.legend code{font:700 12px 'JetBrains Mono',monospace;background:var(--chip);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:nowrap}
+.legend span{color:var(--mute)}
+.diff{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;font:700 14px 'JetBrains Mono',monospace}
+.diff .t{border-radius:6px;padding:3px 6px;border:1px solid var(--line)}
+.diff .t small{display:block;font:500 10px Inter,sans-serif;opacity:.8}
+.diff .t.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.diff .t.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.progress{display:flex;gap:4px;margin:0 0 12px}
+.progress i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.progress i.ok{background:var(--ok)} .progress i.bad{background:var(--bad)} .progress i.cur{background:var(--honey)}
+.done{text-align:center;padding:10px 0}
+.done .big{font-size:40px;font-weight:700}
+details.cheat{margin-top:14px;font-size:14px}
+details.cheat summary{cursor:pointer;color:var(--mute)}
+@media (max-width:520px){ .name{font-size:14px} .part{padding:4px 5px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🐝 Тренажер неймінгу</h1>
+    <div class="score">Бали: <b id="score">0</b></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="card" id="stage"></div>
+  <details class="cheat">
+    <summary>Шпаргалка: з чого складається назва</summary>
+    <div class="legend" id="legend"></div>
+  </details>
+</div>
+<script>
+/* ===== Дані: змінюйте тут, якщо формат неймінгу оновиться ===== */
+const PARTS = {
+  comic:     {label:'Акронім коміксу',              hint:'Скорочення назви коміксу, наприклад TMF'},
+  date:      {label:'Дата дедлайну',                hint:'ДДММРР — 18.06.2026 → 180626'},
+  type:      {label:'Тип креативу',                 hint:'New, Var, Str… Для перекладу — Tra'},
+  comp:      {label:'Комплаєнс',                    hint:'Мітка комплаєнсу (наприклад G). Буває не в кожній назві'},
+  task:      {label:'ID таски',                     hint:'Номер задачі в Notion'},
+  num:       {label:'Номер креативу',               hint:'Порядковий номер креативу в задачі'},
+  pos:       {label:'Позиція в каруселі',           hint:'Тільки для Carousel: 1_1, 1_2, 1_3…'},
+  format:    {label:'Формат креативу',              hint:'Static, Collage, Carousel…'},
+  marketer:  {label:'Акронім креативного маркетолога', hint:'Хто поставив задачу'},
+  concept:   {label:'Назва концепції',              hint:'Коротка назва ідеї креативу'},
+  lang:      {label:'Мова креативу',                hint:'ENG, FR, PT, SP, IT…'},
+  designer:  {label:'Акронім дизайнера',            hint:'Твій акронім — додаєш після виконання'}
+};
+const ORDER = ['comic','date','type','comp','task','num','pos','format','marketer','concept','lang','designer'];
+const POOL = {
+  comic:['TMF','STMAL','TOP','MND','EC','SSS','DIL','GND'],
+  type:['New','Var','Str'],
+  format:['Static','Collage'],
+  marketer:['Zhe','Uli','Leo','Ann','Max'],
+  concept:['heater','hurryup','playbutton','workout','roadtrip','coffee','neighbor','elevator','beach','office'],
+  lang:['ENG','FR','PT','SP','IT'],
+  designer:['Yev','Lik','Evh','Mar','Ole']
+};
+const LANG_NAMES={ENG:'англійська',FR:'французька',PT:'португальська',SP:'іспанська',IT:'італійська'};
+const ROUNDS = 6;
+
+/* ===== Утиліти ===== */
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pad=n=>String(n).padStart(2,'0');
+function randDate(){const d=new Date(2026,rnd(0,11),rnd(1,28));return d;}
+const dateCode=d=>pad(d.getDate())+pad(d.getMonth()+1)+String(d.getFullYear()).slice(2);
+const dateHuman=d=>pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear();
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/** Створює креатив: об'єкт з полями + дата */
+function makeCreative(opts={}){
+  const d=opts.dateObj||randDate();
+  const c={
+    comic:pick(POOL.comic), dateObj:d, date:dateCode(d), type:pick(POOL.type),
+    comp: Math.random()<.7?'G':null, task:String(rnd(10000,19999)), num:String(rnd(1,6)),
+    pos:null, format:pick(POOL.format), marketer:pick(POOL.marketer), concept:pick(POOL.concept),
+    lang:'ENG', designer:pick(POOL.designer)
+  };
+  return Object.assign(c,opts);
+}
+/** Список [{key,value}] у правильному порядку */
+function tokens(c){return ORDER.filter(k=>c[k]!==null&&c[k]!==undefined).map(k=>({key:k,value:c[k]}));}
+const nameOf=c=>tokens(c).map(t=>t.value).join('_');
+
+let score=0;
+function addScore(n){score+=n;$('#score').textContent=score;}
+
+/* ===== Режими ===== */
+const MODES=[
+  {id:'find',  title:'1 · Знайди частину', run:modeFind},
+  {id:'what',  title:'2 · Що це?',          run:modeWhat},
+  {id:'build', title:'3 · Збери назву',     run:modeBuild},
+  {id:'car',   title:'4 · Carousel',        run:modeCarousel},
+  {id:'tra',   title:'5 · Переклад',        run:modeTranslate}
+];
+let current='find';
+function renderTabs(){
+  $('#tabs').innerHTML='';
+  MODES.forEach(m=>{const b=document.createElement('button');b.textContent=m.title;if(m.id===current)b.className='on';b.onclick=()=>{current=m.id;renderTabs();start();};$('#tabs').appendChild(b);});
+}
+function start(){const m=MODES.find(m=>m.id===current);m.run(newSession());}
+function newSession(){return {i:0,res:[]};}
+function progress(s){return '<div class="progress">'+Array.from({length:ROUNDS},(_,i)=>`<i class="${s.res[i]===true?'ok':s.res[i]===false?'bad':i===s.i?'cur':''}"></i>`).join('')+'</div>';}
+function finish(s,again){
+  const ok=s.res.filter(Boolean).length;
+  const msg= ok===ROUNDS?'Ідеально! 🏆': ok>=ROUNDS-2?'Дуже добре! 💪':'Ще трохи практики — і буде легко 🙂';
+  $('#stage').innerHTML=`<div class="done"><div class="big">${ok} / ${ROUNDS}</div><p>${msg}</p><div class="row" style="justify-content:center"><button class="btn" id="again">Ще раз</button><button class="btn ghost" id="next">Наступний рівень →</button></div></div>`;
+  $('#again').onclick=()=>again(newSession());
+  $('#next').onclick=()=>{const i=MODES.findIndex(m=>m.id===current);current=MODES[(i+1)%MODES.length].id;renderTabs();start();};
+}
+function nextBtn(s,again){
+  const b=document.createElement('button');b.className='btn';b.textContent=s.i+1>=ROUNDS?'Результат':'Далі →';
+  b.onclick=()=>{s.i++; s.i>=ROUNDS?finish(s,again):again(s);};
+  const row=document.createElement('div');row.className='row';row.appendChild(b);$('#stage').appendChild(row);b.focus();
+}
+function nameHTML(c,cls='part'){
+  return tokens(c).map((t,i)=>(i?'<span class="sep">_</span>':'')+`<span class="${cls}" data-k="${t.key}">${t.value}</span>`).join('');
+}
+
+/* 1. Знайди частину: підсвічуємо питання, користувач клікає на частину */
+function modeFind(s){
+  const c=makeCreative({});
+  const keys=tokens(c).map(t=>t.key);
+  const target=pick(keys);
+  $('#stage').innerHTML=progress(s)+`<p class="ask">Клікни на: <b>${PARTS[target].label}</b></p><p class="hint">Натисни на потрібну частину назви</p><div class="name">${nameHTML(c)}</div><div class="fb" id="fb"></div>`;
+  let answered=false;
+  document.querySelectorAll('.part').forEach(el=>el.onclick=()=>{
+    if(answered)return; answered=true;
+    const k=el.dataset.k, ok=k===target;
+    el.classList.add(ok?'ok':'bad');
+    if(!ok)document.querySelector(`.part[data-k="${target}"]`).classList.add('ok');
+    s.res[s.i]=ok; if(ok)addScore(10);
+    $('#fb').className='fb '+(ok?'ok':'bad');
+    $('#fb').innerHTML=ok?`✅ Так! <b>${c[target]}</b> — ${PARTS[target].hint}`:`❌ Це <b>${PARTS[k].label}</b>. Правильно — <b>${c[target]}</b>: ${PARTS[target].hint}`;
+    nextBtn(s,modeFind);
+  });
+}
+
+/* 2. Що це: одна частина підсвічена, обрати назву з варіантів */
+function modeWhat(s){
+  const c=makeCreative({});
+  const keys=tokens(c).map(t=>t.key);
+  const target=pick(keys);
+  const opts=shuffle([target,...shuffle(keys.filter(k=>k!==target)).slice(0,3)]);
+  $('#stage').innerHTML=progress(s)+`<p class="ask">Що означає підсвічена частина?</p><p class="hint">Обери правильний варіант</p><div class="name">${nameHTML(c,'part static')}</div><div class="opts" id="opts"></div><div class="fb" id="fb"></div>`;
+  document.querySelector(`.part[data-k="${target}"]`).classList.add('lit');
+  let answered=false;
+  opts.forEach(k=>{const b=document.createElement('button');b.textContent=PARTS[k].label;b.onclick=()=>{
+    if(answered)return;answered=true;const ok=k===target;b.classList.add(ok?'ok':'bad');
+    if(!ok)[...document.querySelectorAll('#opts button')].find(x=>x.textContent===PARTS[target].label).classList.add('ok');
+    s.res[s.i]=ok;if(ok)addScore(10);
+    $('#fb').className='fb '+(ok?'ok':'bad');$('#fb').innerHTML=(ok?'✅ ':'❌ ')+`<b>${c[target]}</b> — ${PARTS[target].label.toLowerCase()}. ${PARTS[target].hint}`;
+    nextBtn(s,modeWhat);};$('#opts').appendChild(b);});
+}
+
+/* Перевірка написаної назви, по частинах */
+function checkTyped(input,c){
+  const exp=tokens(c);
+  const got=input.trim().replace(/\s+/g,'').split('_');
+  let allOk=got.length===exp.length;
+  const html=exp.map((t,i)=>{
+    const g=got[i]??'';
+    const ok=g===t.value;
+    if(!ok)allOk=false;
+    const caseOnly=!ok&&g.toLowerCase()===t.value.toLowerCase();
+    return `<span class="t ${ok?'ok':'bad'}" title="${PARTS[t.key].label}">${ok?t.value:(g||'∅')+' → '+t.value}<small>${PARTS[t.key].label}${caseOnly?' · регістр!':''}</small></span>`;
+  }).join('');
+  const extra=got.length>exp.length?`<p class="hint" style="margin-top:8px">Зайві частини: ${got.slice(exp.length).join('_')}</p>`:'';
+  return {ok:allOk,html:`<div class="diff">${html}</div>${extra}`};
+}
+function typedRound(s,self,taskHTML,c,ask){
+  $('#stage').innerHTML=progress(s)+`<p class="ask">${ask}</p><div class="task">${taskHTML}</div><input class="ans" id="ans" placeholder="Напиши назву креативу…" autocomplete="off" spellcheck="false"><div class="row"><button class="btn" id="chk">Перевірити</button><button class="btn ghost" id="skip">Показати відповідь</button></div><div class="fb" id="fb"></div>`;
+  const inp=$('#ans');inp.focus();
+  let done=false;
+  const resolve=(text,shown)=>{
+    if(done)return;done=true;
+    const r=checkTyped(text,c);const ok=r.ok&&!shown;
+    s.res[s.i]=ok;if(ok)addScore(20);
+    $('#fb').className='fb '+(ok?'ok':'bad');
+    $('#fb').innerHTML=(ok?'✅ Ідеально, назва правильна!':shown?'Правильна назва:':'❌ Майже! Подивись, які частини треба виправити:')+r.html;
+    $('#chk').remove();$('#skip').remove();inp.readOnly=true;
+    nextBtn(s,self);
+  };
+  $('#chk').onclick=()=>inp.value.trim()&&resolve(inp.value,false);
+  inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim())resolve(inp.value,false);};
+  $('#skip').onclick=()=>resolve(nameOf(c),true);
+}
+function taskTable(c,title,extra=''){
+  const rows=[
+    ['Комікс',c.comic],['Дедлайн',dateHuman(c.dateObj)],['Тип',c.type],['Комплаєнс',c.comp||'—'],
+    ['ID таски',c.task],['Креатив №',c.num],['Формат',c.format],['Маркетолог',c.marketer],
+    ['Концепція',c.concept],['Мова',c.lang+' ('+(LANG_NAMES[c.lang]||'')+')'],['Дизайнер (ти)',c.designer]
+  ];
+  return `<h3>${title}</h3><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>${extra}`;
+}
+
+/* 3. Збери назву з картки задачі */
+function modeBuild(s){
+  const c=makeCreative({});
+  typedRound(s,modeBuild,taskTable(c,'📋 Задача в Notion'),c,'Напиши назву креативу для цієї задачі');
+}
+
+/* 4. Carousel */
+function modeCarousel(s){
+  const total=rnd(3,5), pos=rnd(1,total);
+  const c=makeCreative({format:'Carousel'});
+  c.pos=String(pos);
+  typedRound(s,modeCarousel,taskTable(c,'🎠 Задача: карусель із '+total+' креативів',`<p class="hint" style="margin:10px 0 0">Потрібна назва для креативу, який стоїть <b>${pos}-м</b> у каруселі.</p>`),c,'Напиши назву для креативу в каруселі');
+}
+
+/* 5. Переклад: оригінальна назва + нова задача */
+function modeTranslate(s){
+  const orig=makeCreative({});
+  const nd=randDate();
+  const lang=pick(POOL.lang.filter(l=>l!=='ENG'));
+  const me=pick(POOL.designer);
+  const c=Object.assign({},orig,{dateObj:nd,date:dateCode(nd),type:'Tra',task:String(rnd(10000,19999)),lang,designer:me});
+  const html=`<h3>🌍 Задача на переклад</h3><dl>
+    <dt>Оригінальна назва</dt><dd class="was">${nameOf(orig)}</dd>
+    <dt>Дедлайн</dt><dd>${dateHuman(nd)}</dd><dt>ID таски</dt><dd>${c.task}</dd>
+    <dt>Локаль</dt><dd>${lang} (${LANG_NAMES[lang]})</dd><dt>Дизайнер (ти)</dt><dd>${me}</dd></dl>
+    <p class="hint" style="margin:10px 0 0">Онови в назві: дату, тип (→ <b>Tra</b>), ID таски, локаль і акронім дизайнера.</p>`;
+  typedRound(s,modeTranslate,html,c,'Онови неймінг креативу під переклад');
+}
+
+/* ===== Шпаргалка ===== */
+$('#legend').innerHTML=[
+  ['comic','TMF'],['date','180626'],['type','New'],['comp','G'],['task','14436'],['num','1'],['pos','1_1'],['format','Static'],
+  ['marketer','Zhe'],['concept','heater'],['lang','ENG'],['designer','Yev']
+].map(([k,v])=>`<div><code>${v}</code><span>${PARTS[k].label}</span></div>`).join('')+
+`<div style="grid-column:1/-1;margin-top:6px"><span>Приклад: </span><code>TMF_180626_New_G_14436_1_Static_Zhe_heater_ENG_Yev</code></div>`;
+
+renderTabs();start();
+</script>
+</body>
+</html>
