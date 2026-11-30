@@ -39,6 +39,8 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Nunito,sy
 @keyframes pop{from{transform:translate(-50%,-2.6cqw) scale(.6);opacity:0}}
 .heart{position:absolute;font-size:clamp(14px,1.8cqw,24px);animation:rise 1.8s ease-out forwards;pointer-events:none}
 @keyframes rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-4cqw)}}
+.lv{position:absolute;pointer-events:none;z-index:1000;font-size:var(--fs);animation:lv var(--t) cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes lv{0%{opacity:0;transform:translate(-50%,0) scale(.3) rotate(0)}15%{opacity:1;transform:translate(calc(-50% + var(--dx)*.25),calc(var(--dy)*.25)) scale(1.15) rotate(calc(var(--r)*.3))}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),var(--dy)) scale(.85) rotate(var(--r))}}
 .toast{position:absolute;left:50%;top:3%;transform:translate(-50%,-160%);background:var(--honey);color:#2a1d00;border:.25cqw solid #4a3426;border-radius:999px;padding:.7cqw 1.8cqw;font-weight:900;font-size:clamp(13px,1.6cqw,20px);transition:transform .55s cubic-bezier(.2,1.4,.4,1);white-space:nowrap;z-index:999}
 .toast.show{transform:translate(-50%,0)}
 .hint{color:var(--mute);font-size:13px;margin:6px 2px 0}
@@ -105,7 +107,7 @@ function makeCat(p,entering){
 function setPose(a,ps){if(a.pose!==ps){a.pose=ps;a.img.src=src(a.p.cat,ps);a.d.className='cat '+ps;}
   a.until=performance.now()+(ps==='sleep'?rnd(18000,40000):ps==='sit'?rnd(6000,14000):0);}
 function layout(a){
-  const W=stage.clientWidth,H=stage.clientHeight;const depth=(a.y-FLOOR.y0)/(FLOOR.y1-FLOOR.y0);const k=.78+depth*.32;
+  const W=stage.clientWidth,H=stage.clientHeight;const depth=(a.y-FLOOR.y0)/(FLOOR.y1-FLOOR.y0);const k=.78+depth*.32;a.k=k;
   const h=POSE_H[a.pose]*H*k;a.body.style.height=h+'px';
   const w=a.img.naturalWidth?h*a.img.naturalWidth/a.img.naturalHeight:h*.7;a.body.style.width=w+'px';
   const px=a.x/1000*W, py=a.y*H;
@@ -126,7 +128,13 @@ function tick(a,dt,now){
 }
 function heart(a){const h=document.createElement('div');h.className='heart';h.textContent=pick(['💛','💕','✨']);
   const W=stage.clientWidth,H=stage.clientHeight;h.style.left=(a.x/1000*W)+'px';h.style.top=(a.y*H-POSE_H.sit*H)+'px';stage.appendChild(h);setTimeout(()=>h.remove(),1900);}
-function poke(a){if(a.leaving)return;a.face=a.dir;setPose(a,'sit');a.until=performance.now()+5000;
+function heartBurst(a,n=9){const W=stage.clientWidth,H=stage.clientHeight;const x=a.x/1000*W,y=a.y*H-POSE_H[a.pose||'sit']*H*(a.k||1)*.95;
+  for(let i=0;i<n;i++){const h=document.createElement('div');h.className='lv';h.textContent=pick(['❤️','💖','💕','💗','💛','🩷']);
+    const ang=(-90+rnd(-70,70))*Math.PI/180,dist=rnd(.06,.16)*W;h.style.left=x+'px';h.style.top=y+'px';
+    h.style.setProperty('--dx',Math.cos(ang)*dist+'px');h.style.setProperty('--dy',Math.sin(ang)*dist+'px');h.style.setProperty('--r',rnd(-35,35)+'deg');
+    h.style.setProperty('--fs',Math.round(rnd(.016,.03)*W+8)+'px');h.style.setProperty('--t',rnd(1.1,1.8)+'s');h.style.animationDelay=(i*45)+'ms';
+    stage.appendChild(h);setTimeout(()=>h.remove(),2600);}}
+function poke(a){if(a.leaving)return;heartBurst(a);a.face=a.dir;setPose(a,'sit');a.until=performance.now()+5000;
   a.d.querySelector('.bubble')?.remove();const b=document.createElement('div');b.className='bubble';
   b.innerHTML=`${pick(['Мяу! 🐟','Мур-мур 💛','Привіт! 👋','Мрр? ✨','Погладь мене 🥺'])}<small>${esc(a.p.name)}${a.p.joined?' · в команді з '+fmtDate(a.p.joined):''}</small>`;
   a.body.appendChild(b);setTimeout(()=>b.remove(),2800);}
