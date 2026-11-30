@@ -178,7 +178,7 @@ const plural=n=>{const m=n%10,h=n%100;return m===1&&h!==11?'котик':m>=2&&m<
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const a of [...cats.values()])tick(a,dt,now);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
-sync();setInterval(()=>sync(),POLL_MS);
+sync(); // далі оновлюємо лише кнопкою
 document.getElementById('refresh').onclick=async e=>{const b=e.currentTarget;if(b.classList.contains('busy'))return;b.classList.add('busy');await sync(true);setTimeout(()=>b.classList.remove('busy'),600);};
 </script>
 </body>
