@@ -16,6 +16,12 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Nunito,sy
 .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 2px 8px}
 .top h1{margin:0;font-size:19px;font-weight:900}
 .count{margin-left:auto;font-weight:800;color:var(--mute)}
+.refresh{display:inline-flex;align-items:center;gap:6px;border:2px solid #4a3426;background:var(--honey);color:#2a1d00;font:900 14px Nunito,sans-serif;padding:6px 14px;border-radius:99px;cursor:pointer;box-shadow:0 3px 0 #4a3426;transition:transform .1s}
+.refresh:active{transform:translateY(2px);box-shadow:0 1px 0 #4a3426}
+.refresh .ic{display:inline-block}
+.refresh.busy .ic{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.upd{color:var(--mute);font-size:12px;font-weight:700}
 .count b{color:var(--ink)}
 .stage{position:relative;width:100%;border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px #4a3426;aspect-ratio:var(--ar,2.333);container-type:inline-size;user-select:none}
 .bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity 2s}
@@ -55,7 +61,7 @@ h2{font-size:16px;font-weight:900;margin:16px 2px 10px}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>🐾 Котики команди</h1><div class="count" id="count"></div></div>
+  <div class="top"><h1>🐾 Котики команди</h1><div class="count" id="count"></div><span class="upd" id="upd"></span><button class="refresh" id="refresh" title="Підтягнути зміни з таблиці"><span class="ic">🔄</span> Оновити котиків</button></div>
   <div class="stage" id="stage">
     <div class="bg" id="bgA"></div><div class="bg" id="bgB" style="opacity:0"></div>
     <div class="toast" id="toast"></div>
@@ -153,15 +159,17 @@ let tt;function toast(m){const t=document.getElementById('toast');t.textContent=
 let first=true;
 const isRecent=d=>d&&(Date.now()-new Date(d).getTime())<2*864e5;
 const gone=p=>/пішов|пішла|left/i.test(p.status||'');
-async function sync(){
+async function sync(manual){
   let rows;try{rows=await (await fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'})).json();}catch(e){return;}
   const people=(rows.people||rows).filter(p=>p&&p.name);
   const active=people.filter(p=>!gone(p));alumni=people.filter(gone);
-  const names=new Set(active.map(p=>p.name));
+  const names=new Set(active.map(p=>p.name));let changed=false;for(const n of cats.keys())if(!names.has(n))changed=true;for(const n of names)if(!cats.has(n))changed=true;
   for(const [n,a] of cats)if(!names.has(n)&&!a.leaving){if(first){a.d.remove();cats.delete(n);}else leave(a);}
   for(const p of active){
     if(!cats.has(p.name)){const ent=!first||isRecent(p.joined);cats.set(p.name,makeCat(p,ent));if(ent)toast(`🎉 Вітаємо в команді, ${p.name}!`);}
     else{const a=cats.get(p.name);if(a.p.cat!==p.cat){a.p=p;a.pose='';setPose(a,'sit');}a.p=p;}}
+  const upd=rows.updated?new Date(rows.updated):null;document.getElementById('upd').textContent=upd&&!isNaN(upd)?'таблицю зчитано о '+upd.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}):'';
+  if(manual)toast(changed?'🐾 Котиків оновлено!':'✅ Усе актуально');
   document.getElementById('count').innerHTML=`У команді: <b>${active.length}</b> ${plural(active.length)}`;
   renderWall();first=false;
 }
@@ -170,7 +178,8 @@ const plural=n=>{const m=n%10,h=n%100;return m===1&&h!==11?'котик':m>=2&&m<
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const a of [...cats.values()])tick(a,dt,now);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
-sync();setInterval(sync,POLL_MS);
+sync();setInterval(()=>sync(),POLL_MS);
+document.getElementById('refresh').onclick=async e=>{const b=e.currentTarget;if(b.classList.contains('busy'))return;b.classList.add('busy');await sync(true);setTimeout(()=>b.classList.remove('busy'),600);};
 </script>
 </body>
 </html>
