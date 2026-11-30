@@ -60,7 +60,7 @@ h2{font-size:16px;font-weight:900;margin:16px 2px 10px}
     <div class="bg" id="bgA"></div><div class="bg" id="bgB" style="opacity:0"></div>
     <div class="toast" id="toast"></div>
   </div>
-  <p class="hint">Натисни на котика, щоб привітатись 🐟</p>
+  <p class="hint">Натисни на котика — і полетить сердечко 💗</p>
   <h2>🖼️ Стіна випускників</h2>
   <div class="wall" id="wall"></div>
 </div>
@@ -132,12 +132,9 @@ function heartBurst(a,n=9){const W=stage.clientWidth,H=stage.clientHeight;const 
   for(let i=0;i<n;i++){const h=document.createElement('div');h.className='lv';h.textContent=pick(['❤️','💖','💕','💗','💛','🩷']);
     const ang=(-90+rnd(-70,70))*Math.PI/180,dist=rnd(.06,.16)*W;h.style.left=x+'px';h.style.top=y+'px';
     h.style.setProperty('--dx',Math.cos(ang)*dist+'px');h.style.setProperty('--dy',Math.sin(ang)*dist+'px');h.style.setProperty('--r',rnd(-35,35)+'deg');
-    h.style.setProperty('--fs',Math.round(rnd(.016,.03)*W+8)+'px');h.style.setProperty('--t',rnd(1.1,1.8)+'s');h.style.animationDelay=(i*45)+'ms';
+    h.style.setProperty('--fs',Math.round((n===1?rnd(.028,.036):rnd(.016,.03))*W+8)+'px');h.style.setProperty('--t',rnd(1.1,1.8)+'s');h.style.animationDelay=(i*45)+'ms';
     stage.appendChild(h);setTimeout(()=>h.remove(),2600);}}
-function poke(a){if(a.leaving)return;heartBurst(a);a.face=a.dir;setPose(a,'sit');a.until=performance.now()+5000;
-  a.d.querySelector('.bubble')?.remove();const b=document.createElement('div');b.className='bubble';
-  b.innerHTML=`${pick(['Мяу! 🐟','Мур-мур 💛','Привіт! 👋','Мрр? ✨','Погладь мене 🥺'])}<small>${esc(a.p.name)}${a.p.joined?' · в команді з '+fmtDate(a.p.joined):''}</small>`;
-  a.body.appendChild(b);setTimeout(()=>b.remove(),2800);}
+function poke(a){if(a.leaving)return;heartBurst(a,1);if(a.pose!=='sit'){a.face=a.dir;setPose(a,'sit');}a.until=performance.now()+5000;}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function fmtDate(s){const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});}
 function leave(a){a.leaving=true;a.tx=DOOR.x;a.ty=DOOR.y;setPose(a,'walk');toast(`👋 Бувай, ${a.p.name}! Дякуємо за все 💛`);}
