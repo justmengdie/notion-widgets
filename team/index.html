@@ -88,15 +88,18 @@ setRoom();setInterval(setRoom,60000);
 
 /* ---------- cats ---------- */
 const cats=new Map();
+// free spot: try several random points, keep the one farthest from other cats
+function freeSpot(self,x0=FLOOR.x0+60,x1=FLOOR.x1-40){let best=null,bd=-1;for(let i=0;i<14;i++){const x=rnd(x0,x1),y=rnd(FLOOR.y0,FLOOR.y1);let d=1e9;for(const o of cats.values()){if(o===self||o.leaving)continue;const ox=o.pose==='walk'?o.tx:o.x,oy=o.pose==='walk'?o.ty:o.y;d=Math.min(d,Math.hypot(x-ox,(y-oy)*1000*.6));}if(d>bd){bd=d;best={x,y};}}return best;}
 function makeCat(p,entering){
   const d=document.createElement('div');d.className='cat';
   d.innerHTML=`<div class="body"><div class="shadow"></div><img alt=""><div class="zz"><i>z</i><i>z</i></div><div class="tag"></div></div>`;
   d.querySelector('.tag').textContent=p.name;stage.appendChild(d);
-  const a={p,d,img:d.querySelector('img'),body:d.querySelector('.body'),x:entering?DOOR.x:rnd(FLOOR.x0+80,FLOOR.x1-40),y:entering?DOOR.y:rnd(FLOOR.y0,FLOOR.y1),dir:1,pose:'',until:0,tx:0,ty:0,speed:rnd(70,95),leaving:false};
+  const a={p,d,img:d.querySelector('img'),body:d.querySelector('.body'),x:DOOR.x,y:DOOR.y,dir:1,pose:'',until:0,tx:0,ty:0,speed:rnd(70,95),leaving:false};
   // preload all poses
   for(const ps of ['sit','walk','sleep']){const i=new Image();i.src=src(p.cat,ps);}
+  if(!entering){const sp=freeSpot(a,FLOOR.x0+100);a.x=sp.x;a.y=sp.y;}
   d.addEventListener('click',e=>{e.stopPropagation();poke(a);});
-  if(entering){setPose(a,'walk');a.tx=rnd(380,640);a.ty=rnd(FLOOR.y0+.03,FLOOR.y1);}else setPose(a,pick(['sit','sit','sleep']));
+  if(entering){setPose(a,'walk');const sp=freeSpot(a,300,700);a.tx=sp.x;a.ty=sp.y;}else setPose(a,pick(['sit','sit','sleep']));
   return a;
 }
 function setPose(a,ps){if(a.pose!==ps){a.pose=ps;a.img.src=src(a.p.cat,ps);a.d.className='cat '+ps;}
@@ -115,9 +118,9 @@ function tick(a,dt,now){
     if(d<3){if(a.leaving){a.d.remove();cats.delete(a.p.name);renderWall();return;}a.face=a.dir;setPose(a,pick(['sit','sit','sleep']));if(a.meet){heart(a);a.meet=null;}}
     else{const v=Math.min(d,a.speed*dt);a.x+=dx/d*v;a.y+=dy/d*v/(1000*.42);a.dir=dx>=0?1:-1;}}
   else if(now>a.until&&!a.leaving){
-    a.tx=rnd(FLOOR.x0+60,FLOOR.x1-40);a.ty=rnd(FLOOR.y0,FLOOR.y1);
+    {const sp=freeSpot(a);a.tx=sp.x;a.ty=sp.y;}
     const others=[...cats.values()].filter(o=>o!==a&&!o.leaving);
-    if(others.length&&Math.random()<.3){const f=pick(others);a.tx=Math.max(FLOOR.x0+40,Math.min(FLOOR.x1-30,f.x+(Math.random()<.5?-75:75)));a.ty=f.y;a.meet=f;}
+    if(others.length&&Math.random()<.3){const f=pick(others);a.tx=Math.max(FLOOR.x0+40,Math.min(FLOOR.x1-30,f.x+(f.x>500?-110:110)));a.ty=f.y;a.meet=f;}
     setPose(a,'walk');}
   layout(a);
 }
