@@ -16,7 +16,7 @@ jobs:
       - run: node tools/sync-team.mjs
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          NOTION_TEAM_DB: ${{ vars.NOTION_TEAM_DB }}
+          NOTION_TEAM_DB: ${{ vars.NOTION_TEAM_DB || '7db1e28c-bd5e-4d69-bf6e-cee8ffb6525f' }}
       - name: Commit if changed
         run: |
           if [ -n "$(git status --porcelain team/data.json)" ]; then
